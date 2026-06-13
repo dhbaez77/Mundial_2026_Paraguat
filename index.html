@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Albirroja — Mundial 2026</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --rojo: #D52B1E;
+    --blanco: #FFFFFF;
+    --azul: #0038A8;
+    --dorado: #F0C040;
+    --rojo-suave: rgba(213,43,30,0.12);
+    --azul-suave: rgba(0,56,168,0.10);
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: #0a0a12;
+    color: #fff;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── BANDERA ANIMADA DE FONDO ── */
+  .flag-bg {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+  }
+
+  .flag-stripe {
+    position: absolute;
+    width: 100%;
+  }
+  .stripe-red {
+    top: 0; height: 33.33%;
+    background: #D52B1E;
+    opacity: 0.18;
+  }
+  .stripe-white {
+    top: 33.33%; height: 33.33%;
+    background: #fff;
+    opacity: 0.06;
+  }
+  .stripe-blue {
+    top: 66.66%; height: 33.34%;
+    background: #0038A8;
+    opacity: 0.18;
+  }
+
+  .flag-overlay {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at center, rgba(10,10,18,0.3) 0%, rgba(10,10,18,0.85) 70%, rgba(10,10,18,0.97) 100%);
+  }
+
+  /* Partículas de estrellas */
+  .stars {
+    position: absolute;
+    inset: 0;
+  }
+  .star {
+    position: absolute;
+    width: 2px; height: 2px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.6);
+    animation: twinkle var(--d, 3s) ease-in-out infinite var(--delay, 0s);
+  }
+  @keyframes twinkle {
+    0%, 100% { opacity: 0.2; transform: scale(1); }
+    50% { opacity: 1; transform: scale(1.4); }
+  }
+
+  /* ── CONTENIDO ── */
+  .content {
+    position: relative;
+    z-index: 1;
+  }
+
+  /* ── HERO ── */
+  .hero {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 2rem 1.5rem 4rem;
+  }
+
+  .escudo {
+    width: 90px; height: 90px;
+    background: radial-gradient(circle, #fff 60%, transparent 100%);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    margin-bottom: 2rem;
+    box-shadow: 0 0 40px rgba(240,192,64,0.3);
+    animation: pulse-glow 3s ease-in-out infinite;
+  }
+  @keyframes pulse-glow {
+    0%, 100% { box-shadow: 0 0 30px rgba(240,192,64,0.25); }
+    50% { box-shadow: 0 0 60px rgba(240,192,64,0.5); }
+  }
+  .escudo-svg {
+    width: 64px; height: 64px;
+  }
+
+  .eyebrow {
+    font-size: 11px;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--dorado);
+    margin-bottom: 1.2rem;
+    font-weight: 400;
+    opacity: 0.85;
+  }
+
+  .hero-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2.8rem, 8vw, 6rem);
+    font-weight: 900;
+    line-height: 1.05;
+    margin-bottom: 1rem;
+    background: linear-gradient(135deg, #fff 30%, var(--dorado) 70%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .hero-sub {
+    font-size: clamp(1rem, 2.5vw, 1.3rem);
+    font-weight: 300;
+    color: rgba(255,255,255,0.7);
+    max-width: 560px;
+    line-height: 1.7;
+    margin-bottom: 3rem;
+  }
+
+  /* Cuenta regresiva */
+  .countdown {
+    display: flex;
+    gap: 1.5rem;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-bottom: 3.5rem;
+  }
+  .cd-block {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+  }
+  .cd-num {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2.2rem, 5vw, 3.5rem);
+    font-weight: 700;
+    color: #fff;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 12px;
+    min-width: 80px;
+    padding: 0.5rem 1rem;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+    transition: color 0.3s;
+  }
+  .cd-label {
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.45);
+  }
+  .cd-sep {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.5rem;
+    color: rgba(255,255,255,0.3);
+    padding-top: 10px;
+    animation: blink 1s step-start infinite;
+  }
+  @keyframes blink { 50% { opacity: 0; } }
+
+  /* ── MUSIC PLAYER ── */
+  .player-section {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 20px;
+    padding: 1.5rem 2rem;
+    max-width: 500px;
+    width: 100%;
+    backdrop-filter: blur(10px);
+  }
+
+  .player-title {
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--dorado);
+    margin-bottom: 1.2rem;
+    text-align: center;
+    font-weight: 400;
+  }
+
+  .track-buttons {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    margin-bottom: 1.2rem;
+    flex-wrap: wrap;
+  }
+  .track-btn {
+    background: transparent;
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 40px;
+    color: rgba(255,255,255,0.65);
+    font-family: 'Inter', sans-serif;
+    font-size: 12px;
+    padding: 7px 16px;
+    cursor: pointer;
+    transition: all 0.25s;
+    font-weight: 400;
+  }
+  .track-btn:hover {
+    border-color: var(--dorado);
+    color: var(--dorado);
+  }
+  .track-btn.active {
+    background: var(--dorado);
+    border-color: var(--dorado);
+    color: #0a0a12;
+    font-weight: 500;
+  }
+
+  .now-playing {
+    text-align: center;
+    margin-bottom: 1rem;
+  }
+  .np-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.1rem;
+    color: #fff;
+    margin-bottom: 3px;
+  }
+  .np-sub {
+    font-size: 11px;
+    color: rgba(255,255,255,0.4);
+    letter-spacing: 0.1em;
+  }
+
+  /* Barra de progreso visual */
+  .progress-bar {
+    width: 100%;
+    height: 3px;
+    background: rgba(255,255,255,0.1);
+    border-radius: 2px;
+    margin-bottom: 1rem;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, var(--rojo), var(--dorado));
+    border-radius: 2px;
+    transition: width 1s linear;
+  }
+
+  .controls {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+  }
+  .ctrl-btn {
+    background: transparent;
+    border: none;
+    color: rgba(255,255,255,0.6);
+    cursor: pointer;
+    font-size: 20px;
+    transition: color 0.2s, transform 0.15s;
+    line-height: 1;
+    padding: 4px;
+  }
+  .ctrl-btn:hover { color: #fff; transform: scale(1.1); }
+  .play-btn {
+    width: 52px; height: 52px;
+    border-radius: 50%;
+    background: var(--dorado);
+    color: #0a0a12;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px;
+    border: none;
+    cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.3s;
+    box-shadow: 0 0 20px rgba(240,192,64,0.3);
+  }
+  .play-btn:hover {
+    transform: scale(1.08);
+    box-shadow: 0 0 35px rgba(240,192,64,0.5);
+  }
+
+  .volume-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 1rem;
+  }
+  .vol-icon { font-size: 14px; color: rgba(255,255,255,0.4); }
+  .vol-slider {
+    flex: 1;
+    -webkit-appearance: none;
+    appearance: none;
+    height: 3px;
+    border-radius: 2px;
+    background: rgba(255,255,255,0.15);
+    outline: none;
+    cursor: pointer;
+  }
+  .vol-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 14px; height: 14px;
+    border-radius: 50%;
+    background: var(--dorado);
+    cursor: pointer;
+  }
+  .vol-slider::-moz-range-thumb {
+    width: 14px; height: 14px;
+    border-radius: 50%;
+    background: var(--dorado);
+    border: none;
+    cursor: pointer;
+  }
+
+  /* ── SECCIÓN MENSAJE ── */
+  .message-section {
+    padding: 5rem 1.5rem;
+    text-align: center;
+    max-width: 750px;
+    margin: 0 auto;
+  }
+
+  .divider-flag {
+    display: flex;
+    height: 4px;
+    border-radius: 2px;
+    overflow: hidden;
+    width: 80px;
+    margin: 0 auto 3rem;
+  }
+  .divider-flag span {
+    flex: 1;
+  }
+  .divider-flag .r { background: var(--rojo); }
+  .divider-flag .w { background: rgba(255,255,255,0.5); }
+  .divider-flag .b { background: var(--azul); }
+
+  .message-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.8rem, 4vw, 3rem);
+    font-weight: 700;
+    margin-bottom: 1.5rem;
+    line-height: 1.2;
+    color: #fff;
+  }
+  .message-title em {
+    color: var(--dorado);
+    font-style: normal;
+  }
+
+  .message-body {
+    font-size: clamp(0.95rem, 1.8vw, 1.1rem);
+    font-weight: 300;
+    color: rgba(255,255,255,0.7);
+    line-height: 1.9;
+    margin-bottom: 2.5rem;
+  }
+
+  /* Cards de aliento */
+  .cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1rem;
+    margin: 3rem auto;
+    max-width: 700px;
+    padding: 0 1rem;
+  }
+  .aliento-card {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 16px;
+    padding: 1.5rem 1.2rem;
+    text-align: center;
+    transition: border-color 0.3s, transform 0.2s;
+  }
+  .aliento-card:hover {
+    border-color: rgba(240,192,64,0.3);
+    transform: translateY(-3px);
+  }
+  .card-icon {
+    font-size: 2rem;
+    margin-bottom: 0.75rem;
+    display: block;
+  }
+  .card-text {
+    font-family: 'Playfair Display', serif;
+    font-size: 1rem;
+    color: rgba(255,255,255,0.85);
+    font-weight: 400;
+    line-height: 1.5;
+  }
+
+  /* ── LATINOAMÉRICA ── */
+  .latam-section {
+    padding: 4rem 1.5rem;
+    text-align: center;
+    background: rgba(0,56,168,0.07);
+    border-top: 1px solid rgba(0,56,168,0.2);
+    border-bottom: 1px solid rgba(0,56,168,0.2);
+  }
+  .latam-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.4rem, 3vw, 2rem);
+    font-weight: 700;
+    color: rgba(255,255,255,0.9);
+    margin-bottom: 0.75rem;
+  }
+  .latam-sub {
+    font-size: 1rem;
+    font-weight: 300;
+    color: rgba(255,255,255,0.5);
+    max-width: 500px;
+    margin: 0 auto 2rem;
+    line-height: 1.7;
+  }
+  .flags-row {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    font-size: 2rem;
+  }
+
+  /* ── FOOTER ── */
+  footer {
+    padding: 2.5rem 1.5rem;
+    text-align: center;
+    border-top: 1px solid rgba(255,255,255,0.06);
+  }
+  .footer-text {
+    font-size: 12px;
+    color: rgba(255,255,255,0.25);
+    letter-spacing: 0.1em;
+  }
+
+  /* Franja de bandera decorativa top */
+  .top-stripe {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    display: flex;
+    z-index: 10;
+  }
+  .top-stripe span {
+    flex: 1;
+  }
+  .ts-r { background: var(--rojo); }
+  .ts-w { background: rgba(255,255,255,0.6); }
+  .ts-b { background: var(--azul); }
+
+  @media (max-width: 480px) {
+    .countdown { gap: 0.75rem; }
+    .cd-num { min-width: 64px; font-size: 2rem; padding: 0.4rem 0.7rem; }
+    .player-section { padding: 1.2rem 1.2rem; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .star, .escudo { animation: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Franja superior bandera -->
+<div class="top-stripe" aria-hidden="true">
+  <span class="ts-r"></span>
+  <span class="ts-w"></span>
+  <span class="ts-b"></span>
+</div>
+
+<!-- Fondo bandera -->
+<div class="flag-bg" aria-hidden="true">
+  <div class="flag-stripe stripe-red"></div>
+  <div class="flag-stripe stripe-white"></div>
+  <div class="flag-stripe stripe-blue"></div>
+  <div class="flag-overlay"></div>
+  <div class="stars" id="stars"></div>
+</div>
+
+<div class="content">
+
+  <!-- HERO -->
+  <section class="hero">
+
+    <!-- Escudo SVG Paraguay (simplificado) -->
+    <div class="escudo" aria-hidden="true">
+      <svg class="escudo-svg" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <ellipse cx="32" cy="32" rx="30" ry="30" fill="#fff"/>
+        <ellipse cx="32" cy="32" rx="26" ry="26" fill="#0038A8"/>
+        <ellipse cx="32" cy="32" rx="20" ry="20" fill="#fff"/>
+        <text x="32" y="37" text-anchor="middle" font-family="serif" font-size="14" font-weight="bold" fill="#D52B1E">PY</text>
+        <!-- Estrellas -->
+        <circle cx="32" cy="14" r="2" fill="#F0C040"/>
+        <circle cx="14" cy="32" r="2" fill="#F0C040"/>
+        <circle cx="50" cy="32" r="2" fill="#F0C040"/>
+        <circle cx="32" cy="50" r="2" fill="#F0C040"/>
+      </svg>
+    </div>
+
+    <p class="eyebrow">Mundial 2026 · Grupo D · Los Ángeles</p>
+
+    <h1 class="hero-title">Albirroja<br>al corazón</h1>
+
+    <p class="hero-sub">
+      Desde cada rincón del Paraguay y de toda Latinoamérica,
+      este momento nos une. Respira hondo. Confía. Ya viene.
+    </p>
+
+    <!-- COUNTDOWN -->
+    <div class="countdown" role="timer" aria-label="Cuenta regresiva al debut de Paraguay">
+      <div class="cd-block">
+        <div class="cd-num" id="hh">00</div>
+        <div class="cd-label">horas</div>
+      </div>
+      <div class="cd-sep" aria-hidden="true">:</div>
+      <div class="cd-block">
+        <div class="cd-num" id="mm">00</div>
+        <div class="cd-label">minutos</div>
+      </div>
+      <div class="cd-sep" aria-hidden="true">:</div>
+      <div class="cd-block">
+        <div class="cd-num" id="ss">00</div>
+        <div class="cd-label">segundos</div>
+      </div>
+    </div>
+
+    <!-- MUSIC PLAYER -->
+    <div class="player-section" role="region" aria-label="Reproductor de música patriótica">
+      <p class="player-title">♩ Música del alma guaraní</p>
+
+      <div class="track-buttons">
+        <button class="track-btn active" id="btn-himno" onclick="selectTrack(0)">Himno Nacional</button>
+        <button class="track-btn" id="btn-patria" onclick="selectTrack(1)">Patria Querida</button>
+      </div>
+
+      <div class="now-playing">
+        <p class="np-name" id="np-name">Himno Nacional del Paraguay</p>
+        <p class="np-sub" id="np-sub">Letra: Francisco Acuña de Figueroa</p>
+      </div>
+
+      <div class="progress-bar">
+        <div class="progress-fill" id="progress-fill"></div>
+      </div>
+
+      <div class="controls">
+        <button class="ctrl-btn" onclick="rewind()" aria-label="Reiniciar">&#8634;</button>
+        <button class="play-btn" id="play-btn" onclick="togglePlay()" aria-label="Reproducir">
+          &#9654;
+        </button>
+        <button class="ctrl-btn" onclick="toggleMute()" aria-label="Silenciar" id="mute-btn">&#128266;</button>
+      </div>
+
+      <div class="volume-row">
+        <span class="vol-icon">&#128264;</span>
+        <input type="range" class="vol-slider" id="vol-slider" min="0" max="1" step="0.05" value="0.7" oninput="setVolume(this.value)" aria-label="Volumen">
+        <span class="vol-icon">&#128266;</span>
+      </div>
+
+      <audio id="audio-player" preload="none"></audio>
+      <p style="font-size:11px; color:rgba(255,255,255,0.3); text-align:center; margin-top:1rem; line-height:1.6;">
+        Presioná ▶ para reproducir · <a href="https://www.youtube.com/results?search_query=himno+nacional+paraguay" target="_blank" rel="noopener" style="color:rgba(240,192,64,0.6); text-decoration:none;">Buscar en YouTube ↗</a>
+      </p>
+    </div>
+
+  </section>
+
+  <!-- MENSAJE -->
+  <section class="message-section">
+    <div class="divider-flag" aria-hidden="true">
+      <span class="r"></span><span class="w"></span><span class="b"></span>
+    </div>
+
+    <h2 class="message-title">
+      La <em>ansiedad</em> es el precio<br>del amor que sentís
+    </h2>
+
+    <p class="message-body">
+      Si el corazón te late fuerte, si las manos te tiemblan un poco antes del partido,
+      es porque amás. Y ese amor es exactamente la energía que la Albirroja necesita sentir
+      desde cualquier lugar donde estés — tu casa, tu trabajo, una plaza, un bar,
+      o mirando solo desde tu celular. Tu aliento llega. Siempre llega.
+    </p>
+
+    <p class="message-body">
+      Paraguay clasificó con garra, con dignidad, ganándole a Argentina,
+      derrotando a rivales de peso. Este equipo sabe lo que es luchar.
+      Vos también. Hoy se unen esas dos fuerzas.
+    </p>
+  </section>
+
+  <!-- CARDS DE ALIENTO -->
+  <div class="cards-grid">
+    <div class="aliento-card">
+      <span class="card-icon" role="img" aria-label="corazón">❤️</span>
+      <p class="card-text">Respirá hondo.<br>El amor al país<br>calma todo.</p>
+    </div>
+    <div class="aliento-card">
+      <span class="card-icon" role="img" aria-label="fuego">🔥</span>
+      <p class="card-text">Ese nervio<br>es energía.<br>Canalízala.</p>
+    </div>
+    <div class="aliento-card">
+      <span class="card-icon" role="img" aria-label="puños al cielo">✊</span>
+      <p class="card-text">Gritá con todo.<br>Tu voz importa.<br>Ellos la sienten.</p>
+    </div>
+    <div class="aliento-card">
+      <span class="card-icon" role="img" aria-label="estrella">⭐</span>
+      <p class="card-text">Confía.<br>Esta Albirroja<br>sabe cómo.</p>
+    </div>
+  </div>
+
+  <!-- LATINOAMÉRICA -->
+  <section class="latam-section">
+    <h2 class="latam-title">Latinoamérica entera acompaña</h2>
+    <p class="latam-sub">
+      Cuando juega Paraguay, juega la garra de todo un continente.
+      Desde México hasta la Patagonia, estamos juntos.
+    </p>
+    <div class="flags-row" role="img" aria-label="Banderas de Latinoamérica">
+      <span title="Paraguay">🇵🇾</span>
+      <span title="Argentina">🇦🇷</span>
+      <span title="Brasil">🇧🇷</span>
+      <span title="Uruguay">🇺🇾</span>
+      <span title="Bolivia">🇧🇴</span>
+      <span title="Perú">🇵🇪</span>
+      <span title="Chile">🇨🇱</span>
+      <span title="Colombia">🇨🇴</span>
+      <span title="Venezuela">🇻🇪</span>
+      <span title="Ecuador">🇪🇨</span>
+      <span title="México">🇲🇽</span>
+      <span title="Cuba">🇨🇺</span>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <p class="footer-text">ESTADOS UNIDOS VS. PARAGUAY · VIERNES 12 DE JUNIO · 21:00 HS ASUNCIÓN · SOFI STADIUM, LOS ÁNGELES</p>
+  </footer>
+
+</div>
+
+<script>
+  /* ── ESTRELLAS ── */
+  const starsEl = document.getElementById('stars');
+  for (let i = 0; i < 80; i++) {
+    const s = document.createElement('div');
+    s.className = 'star';
+    s.style.cssText = `left:${Math.random()*100}%;top:${Math.random()*100}%;--d:${2+Math.random()*4}s;--delay:${Math.random()*4}s;opacity:${0.2+Math.random()*0.6};`;
+    starsEl.appendChild(s);
+  }
+
+  /* ── COUNTDOWN (UTC-3 fijo) ── */
+  const matchUTC = Date.UTC(2026, 5, 13, 0, 0, 0);
+  function pad(n){ return String(n).padStart(2,'0'); }
+  function tick(){
+    const diff = matchUTC - Date.now();
+    if(diff <= 0){
+      document.getElementById('hh').textContent = '00';
+      document.getElementById('mm').textContent = '00';
+      document.getElementById('ss').textContent = '00';
+      return;
+    }
+    const t = Math.floor(diff/1000);
+    document.getElementById('hh').textContent = pad(Math.floor(t/3600));
+    document.getElementById('mm').textContent = pad(Math.floor((t%3600)/60));
+    document.getElementById('ss').textContent = pad(t%60);
+  }
+  tick(); setInterval(tick,1000);
+
+  /* ── MUSIC PLAYER ── */
+  const tracks = [
+    {
+      name: 'Himno Nacional del Paraguay',
+      sub: 'Letra: Francisco Acuña de Figueroa',
+      search: 'https://www.youtube.com/results?search_query=himno+nacional+paraguay+oficial',
+      src: ''
+    },
+    {
+      name: 'Patria Querida',
+      sub: 'Canción popular paraguaya',
+      search: 'https://www.youtube.com/results?search_query=patria+querida+paraguay',
+      src: ''
+    }
+  ];
+
+  let currentTrack = 0;
+  let isPlaying = false;
+  let isMuted = false;
+  const audio = document.getElementById('audio-player');
+  audio.volume = 0.7;
+
+  function selectTrack(i){
+    currentTrack = i;
+    document.getElementById('np-name').textContent = tracks[i].name;
+    document.getElementById('np-sub').textContent = tracks[i].sub;
+    document.querySelectorAll('.track-btn').forEach((b,j)=> b.classList.toggle('active', j===i));
+    if(isPlaying){
+      audio.pause();
+      isPlaying = false;
+      document.getElementById('play-btn').innerHTML = '&#9654;';
+    }
+    document.getElementById('progress-fill').style.width = '0%';
+  }
+
+  function togglePlay(){
+    const btn = document.getElementById('play-btn');
+    if(!audio.src || audio.src === window.location.href){
+      /* Sin archivo de audio: redirige a YouTube */
+      window.open(tracks[currentTrack].search, '_blank', 'noopener');
+      return;
+    }
+    if(isPlaying){
+      audio.pause();
+      btn.innerHTML = '&#9654;';
+    } else {
+      audio.play();
+      btn.innerHTML = '&#9646;&#9646;';
+    }
+    isPlaying = !isPlaying;
+  }
+
+  function rewind(){
+    audio.currentTime = 0;
+    document.getElementById('progress-fill').style.width = '0%';
+  }
+
+  function toggleMute(){
+    isMuted = !isMuted;
+    audio.muted = isMuted;
+    document.getElementById('mute-btn').innerHTML = isMuted ? '&#128263;' : '&#128266;';
+  }
+
+  function setVolume(v){
+    audio.volume = parseFloat(v);
+    isMuted = false;
+    audio.muted = false;
+    document.getElementById('mute-btn').innerHTML = '&#128266;';
+  }
+
+  audio.addEventListener('timeupdate', () => {
+    if(audio.duration){
+      document.getElementById('progress-fill').style.width = ((audio.currentTime/audio.duration)*100)+'%';
+    }
+  });
+  audio.addEventListener('ended', () => {
+    isPlaying = false;
+    document.getElementById('play-btn').innerHTML = '&#9654;';
+    document.getElementById('progress-fill').style.width = '0%';
+  });
+</script>
+</body>
+</html>
